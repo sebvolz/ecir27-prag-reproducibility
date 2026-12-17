@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\caption{F1 ($\times 100$) of P-RAG ($n=3$) with different merging strategies. Best per model and column in bold. $^\dagger$: significant difference to ``CAT-1/N'' (paired t-test, Bonferroni-corrected for the 4 comparisons per model and column, $p<0.05/4$).}
+\label{tab:rq2_merge_strategies}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccccc}
+\toprule
+ & & \multicolumn{5}{c}{2WQA} & \multicolumn{3}{c}{HQA} &  &  \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-10}
+ & Method & Compare & Bridge & Inference & Compose & Total & Bridge & Compare & Total & PopQA & CWQ \\
+\midrule
+\multirow{5}{*}{\rotatebox[origin=c]{90}{LLaMA3.2-1B}} & CAT & 50.06 & \textbf{49.75} & 18.13$^\dagger$ & 6.48 & 26.63 & 5.89$^\dagger$ & 30.89$^\dagger$ & 11.59$^\dagger$ & 11.27$^\dagger$ & 32.71 \\
+ & CAT-1/N & 51.68 & 42.52 & 22.00 & 9.45 & 27.72 & \textbf{15.54} & \textbf{45.14} & \textbf{20.22} & \textbf{21.25} & 36.09 \\
+ & Linear & 51.68 & 42.52 & \textbf{22.12} & 9.26 & 27.80 & 15.29 & 44.81 & 19.97 & 20.53 & 36.31 \\
+ & TIES & \textbf{51.82} & 38.53 & 19.96 & \textbf{11.17} & 27.93 & 15.10 & 44.02 & 19.81 & 20.87 & 35.22 \\
+ & DARE & 50.58 & 41.11 & 20.93 & 9.79 & \textbf{28.60} & 14.41 & 45.12 & 19.72 & 19.82 & \textbf{37.06} \\
+\midrule
+\multirow{5}{*}{\rotatebox[origin=c]{90}{Qwen2.5-1.5B}} & CAT & 45.77 & \textbf{45.68} & \textbf{20.44} & \textbf{13.16} & 28.63 & 3.24$^\dagger$ & 16.23$^\dagger$ & 6.40$^\dagger$ & 21.23 & 25.24$^\dagger$ \\
+ & CAT-1/N & 45.89 & 44.14 & 19.63 & 11.31 & \textbf{29.63} & 16.76 & 48.19 & 22.79 & 18.30 & \textbf{31.47} \\
+ & Linear & \textbf{45.92} & 43.96 & 19.45 & 11.31 & 29.33 & 16.55 & 47.69 & 22.57 & 17.99 & 30.37 \\
+ & TIES & 42.47 & 44.16 & 20.14 & 10.89 & 28.39 & 16.14 & \textbf{48.25} & \textbf{24.18} & \textbf{21.49}$^\dagger$ & 31.34 \\
+ & DARE & 44.51 & 44.69 & 19.61 & 10.37 & 27.65 & \textbf{16.76} & 45.11 & 21.72 & 19.06 & 31.28 \\
+\midrule
+\multirow{5}{*}{\rotatebox[origin=c]{90}{LLaMA3-8B}} & CAT & 39.50$^\dagger$ & 34.47$^\dagger$ & 14.68$^\dagger$ & 6.51$^\dagger$ & 19.51$^\dagger$ & 14.97$^\dagger$ & 45.32$^\dagger$ & 17.90$^\dagger$ & 4.44$^\dagger$ & 31.02$^\dagger$ \\
+ & CAT-1/N & 59.85 & 57.43 & \textbf{28.04} & 23.33 & 41.41 & 33.56 & 66.84 & 39.12 & 30.49 & 43.30 \\
+ & Linear & 57.85 & 57.76 & 27.98 & 22.34 & 41.71 & 33.12 & 66.33 & 38.47 & \textbf{30.59} & 43.34 \\
+ & TIES & \textbf{62.76} & \textbf{61.70} & 27.38 & 23.99 & \textbf{43.56} & \textbf{34.27} & \textbf{67.83} & \textbf{39.79} & 30.11 & \textbf{43.58} \\
+ & DARE & 60.85 & 61.06 & 27.90 & \textbf{24.57} & 41.65 & 33.84 & 66.38 & 39.32 & 30.46 & 43.30 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

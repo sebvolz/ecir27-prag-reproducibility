@@ -17,6 +17,19 @@ Here are some reference.\n\
 Let's think step by step. Answer the questions in the same format as above.\n\
 Question: {question}"
 
+# The same prompts without the reference to provided knowledge, for answering without passages (vanilla).
+# Used only if NO_PASSAGE_PROMPT is set (inference.py --no_passage_prompt); P-RAG keeps the originals, which its adapters are trained on.
+NO_PASSAGE_PROMPT = False
+
+USER_PROMPT_NO_PASSAGE = "Answer the question.\n\n\
+Question: {question}"
+
+USER_PROMPT_WITH_COT_NO_PASSAGE = "Answer the question. Please follow the format of the example I provided above.\n\
+Here are some examples about how to answer the questions.\n\
+{fewshot}\
+Let's think step by step. Answer the questions in the same format as above.\n\
+Question: {question}"
+
 ASSISTANT_PROMPT = "The answer is {answer}"
 ASSISTANT_PROMPT_WITH_COT = "Answer: {answer}"
 
@@ -59,15 +72,18 @@ def get_fewshot(dataset):
 def get_prompt(tokenizer, question, passages=None, answer=None, with_cot=False):
     question, passages, answer = _get_prompt(question, passages, answer)
     contexts = ""
+    no_passage = NO_PASSAGE_PROMPT and not passages
     if passages:
         for pid, psg in enumerate(passages):
             contexts += f"Passage {pid+1}: {psg}\n"
     if not with_cot:
-        user_content = USER_PROMPT.format(question=question, passages=contexts)
+        user_prompt = USER_PROMPT_NO_PASSAGE if no_passage else USER_PROMPT
+        user_content = user_prompt.format(question=question, passages=contexts)
         assistant_content = ASSISTANT_PROMPT.format(answer=answer)
     else:
         assert fewshot is not None
-        user_content = USER_PROMPT_WITH_COT.format(question=question, passages=contexts, fewshot=fewshot)
+        user_prompt = USER_PROMPT_WITH_COT_NO_PASSAGE if no_passage else USER_PROMPT_WITH_COT
+        user_content = user_prompt.format(question=question, passages=contexts, fewshot=fewshot)
         assistant_content = ASSISTANT_PROMPT_WITH_COT.format(answer=answer)
 
     messages = [{

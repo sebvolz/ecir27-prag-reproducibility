@@ -1,0 +1,15 @@
+# .venv-peft-new for GPUs that torch 1.13.1 does not support (e.g. H100), Python 3.10. As pyproject.toml's peft-new,
+# but with torch 2.4.1:
+#   uv venv --python 3.10 .venv-peft-new && uv pip install --python .venv-peft-new -r requirements-h100.txt
+--extra-index-url https://download.pytorch.org/whl/cu121
+torch==2.4.1+cu121
+transformers==4.44.2
+peft==0.21.0
+accelerate==1.2.1
+tokenizers==0.19.1
+numpy==1.26.4
+pandas==1.5.3
+elasticsearch==8.15.0
+termcolor
+jinja2
+scipy

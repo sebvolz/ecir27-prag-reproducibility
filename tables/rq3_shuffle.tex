@@ -1,0 +1,43 @@
+\begin{table*}[t]
+\centering
+\caption{F1 and Cont.\ (\% of answers contained in the output). Original: PRAG's retrieved top-1 passage. Gold: gold passages (two for 2WQA/HQA, one for PopQA). Both blocks use the questions with gold passages (237/300/177). PRAG shuffled: adapters of another question of the same type (mean $\pm$ std, 5 runs). Best per model and column in bold; $\dagger$: significant F1 difference to PRAG with matching adapters in the same block (paired t-test, $p<0.05$).}
+\label{tab:rq3_shuffle}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllllllll}
+\toprule
+ & & & \multicolumn{2}{c}{2WQA} & \multicolumn{2}{c}{HQA} & \multicolumn{2}{c}{PopQA} \\
+\cmidrule(lr){4-5} \cmidrule(lr){6-7} \cmidrule(lr){8-9}
+ & Passages & Method & F1 & Cont. & F1 & Cont. & F1 & Cont. \\
+\midrule
+\multirow{9}{*}{\rotatebox[origin=c]{90}{\llamaone}} &  & Vanilla & 21.44 & 2.96 & 17.67 & 8.59 & 4.80 & 12.99 \\
+ & Original & RAG & 22.72 & 7.69 & 24.79 & 23.83 & 26.75 & \textbf{80.23} \\
+ &  & PRAG & 23.81 & 5.33 & 21.03 & 12.11 & 30.10 & 42.37 \\
+ &  & PRAG shuffled & 23.98$\pm$0.69 & 4.26 & 19.24$\pm$1.03 & 10.55 & 10.11$\pm$1.46$^\dagger$ & 12.09 \\
+ & Gold & RAG & \textbf{43.02}$^\dagger$ & \textbf{50.89} & \textbf{51.64}$^\dagger$ & \textbf{65.62} & 26.75 & \textbf{80.23} \\
+ &  & PRAG 1 ep. & 24.47 & 6.51 & 21.16 & 14.06 & 22.55 & 32.77 \\
+ &  & PRAG shuffled 1 ep. & 24.77$\pm$1.03 & 4.73 & 18.44$\pm$0.55$^\dagger$ & 9.45 & 7.88$\pm$0.83$^\dagger$ & 13.45 \\
+ &  & PRAG 8 ep. & 31.56 & 17.75 & 30.58 & 31.64 & \textbf{38.16} & 66.67 \\
+ &  & PRAG shuffled 8 ep. & 19.77$\pm$1.66$^\dagger$ & 5.09 & 13.24$\pm$1.01$^\dagger$ & 5.55 & 9.50$\pm$1.11$^\dagger$ & 11.30 \\
+\midrule
+\multirow{9}{*}{\rotatebox[origin=c]{90}{\qwen}} &  & Vanilla & 23.69 & 7.10 & 15.81 & 11.33 & 7.84 & 22.60 \\
+ & Original & RAG & 19.42$^\dagger$ & 7.10 & 17.85 & 23.05 & 15.20$^\dagger$ & \textbf{81.36} \\
+ &  & PRAG & 24.58 & 7.69 & 22.29 & 13.28 & \textbf{33.75} & 50.28 \\
+ &  & PRAG shuffled & 21.98$\pm$0.89 & 3.91 & 17.70$\pm$0.96$^\dagger$ & 8.83 & 8.99$\pm$1.04$^\dagger$ & 11.64 \\
+ & Gold & RAG & \textbf{31.32} & \textbf{45.56} & \textbf{40.30}$^\dagger$ & \textbf{71.09} & 15.20 & \textbf{81.36} \\
+ &  & PRAG 1 ep. & 25.26 & 9.47 & 17.61 & 10.16 & 12.99 & 26.55 \\
+ &  & PRAG shuffled 1 ep. & 22.08$\pm$1.22$^\dagger$ & 5.80 & 18.03$\pm$0.97 & 9.45 & 6.53$\pm$1.02$^\dagger$ & 14.12 \\
+ &  & PRAG 8 ep. & 29.22 & 18.93 & 37.83 & 34.38 & 29.71 & 45.76 \\
+ &  & PRAG shuffled 8 ep. & 18.26$\pm$1.11$^\dagger$ & 4.62 & 15.13$\pm$1.36$^\dagger$ & 6.25 & 6.80$\pm$0.91$^\dagger$ & 8.59 \\
+\midrule
+\multirow{9}{*}{\rotatebox[origin=c]{90}{\llamaeight}} &  & Vanilla & 32.14 & 17.75 & 20.88 & 21.88 & 19.97 & 31.07 \\
+ & Original & RAG & 28.40 & 15.38 & 24.45$^\dagger$ & 34.77 & 28.61$^\dagger$ & \textbf{83.05} \\
+ &  & PRAG & 33.94 & 14.79 & 38.41 & 29.30 & 35.23 & 64.97 \\
+ &  & PRAG shuffled & 32.86$\pm$0.65 & 14.44 & 34.71$\pm$0.71 & 22.97 & 25.12$\pm$2.66$^\dagger$ & 34.58 \\
+ & Gold & RAG & \textbf{58.30}$^\dagger$ & \textbf{69.82} & 48.75 & \textbf{83.59} & 28.61$^\dagger$ & \textbf{83.05} \\
+ &  & PRAG 1 ep. & 45.95 & 28.99 & 44.05 & 35.16 & \textbf{37.50} & 59.32 \\
+ &  & PRAG shuffled 1 ep. & 34.55$\pm$0.62$^\dagger$ & 14.44 & 34.17$\pm$0.51$^\dagger$ & 22.66 & 25.21$\pm$1.51$^\dagger$ & 36.61 \\
+ &  & PRAG 8 ep. & 57.28 & 49.70 & \textbf{53.61} & 52.73 & 23.47 & 61.58 \\
+ &  & PRAG shuffled 8 ep. & 26.12$\pm$1.34$^\dagger$ & 9.70 & 32.00$\pm$0.80$^\dagger$ & 21.95 & 14.83$\pm$3.62$^\dagger$ & 25.31 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

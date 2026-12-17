@@ -1,3 +1,110 @@
+# Reproducing Parametric RAG
+
+This repository extends the official Parametric RAG (PRAG) code (original README below) with our reproduction:
+the main table with the original and a current peft version, the number of merged adapters (RQ1), merging
+strategies (RQ2), and what the adapters encode, with matching vs. shuffled adapters and gold passages (RQ3).
+
+## Running it
+
+- `reproduce.sh` lists every command, in order: data, encoding (`src/encode.py`), inference (`src/inference.py`),
+  tables and figures. Environments (uv, `pyproject.toml`): `.venv-peft-old` (group `peft-old`, peft 0.13.2), `.venv-peft-new`
+  (`peft-new`, peft 0.21.0; on H100s from `requirements-h100.txt`) and `.venv-analysis` (`analysis`).
+- `scripts/make_tables.py [main rq1 rq2 rq3 format variance sweep]` writes `tables/` and `figures/`.
+- Data: `data_aug.tar.gz` (PRAG's augmented top-3 passages) and `data_aug_top20.tar.gz` (top-20 passages, RQ1);
+  extract both in the repository root. `src/score_passages.py` (cross-encoder scores, RQ1),
+  `scripts/make_gold_data.py` (gold passages, RQ3), `scripts/make_variance_data.py` (new augmentation per seed),
+  `scripts/peft_bug_check.py` (below).
+- Options added to `src/inference.py`: `--num_passages`, `--rerank` (cross-encoder order), `--merge_strategy`,
+  `--merge_weight` (`one`, `inv_n`, `inv_n2`, `relevance`), `--merge_density`, `--shuffle_adapters`/`--shuffle_passages`
+  /`--shuffle_seed` (another question of the same type), `--no_passage_prompt` (vanilla prompt without passages),
+  `--data_dir`/`--offline_dir`. `src/encode.py`: `--save_epochs`, `--init_seed`.
+
+## Predictions and significance tests
+
+`output.tar.gz` holds the predictions of all runs in the paper. Every run writes `output/<run>/<model>/rank=<r>_alpha=<a>/<dataset>/lr=..._epoch=<e>_<cot|direct>/aug_model=<model>/<method>/<split>/`
+with `predict.json` (prediction and F1 per question), `result.txt` and `config.json` (all arguments and the peft
+version). `make_tables.py` reads these files (`scripts/results.py`), so every number and significance test in the
+paper can be checked without retraining: paired t-tests over questions, p < 0.05 (RQ2 Bonferroni-corrected).
+
+Gold passages (RQ3) exist for these questions:
+
+| Dataset | Questions | Per type |
+|---|---|---|
+| 2WQA | 237 (exactly two gold passages) | compositional 133, comparison 67, inference 37 |
+| HQA | 300 | bridge 248, comparison 52 |
+| PopQA | 177 (top-1 passage contains the answer) | |
+
+## The peft 0.13.2 bug
+
+PRAG loads the passage adapters of a question, merges them with `add_weighted_adapter` and calls `model.unload()`
+before the next question (`src/inference.py`). In peft 0.13.2, `unload()` removes the LoRA layers but leaves the
+adapter entries in `model.peft_config` (reported in [huggingface/peft#3025](https://github.com/huggingface/peft/issues/3025),
+fixed in [#3067](https://github.com/huggingface/peft/pull/3067)). From the second question on, adapters "1" and "2"
+are still listed in the config and are not added to the layers again, so the merged adapter contains passage 0 only.
+The first question of each run uses all three. With peft 0.21.0 all adapters are applied.
+
+`scripts/peft_bug_check.py` shows this for questions 0 and 1 (adapters in `peft_config` vs. adapters in a LoRA layer):
+run it once with `.venv-peft-old` and once with `.venv-peft-new`:
+
+```
+peft 0.13.2
+question 0: peft_config ['0', '1', '2', 'merge'], in layer ['0', '1', '2']
+question 1: peft_config ['0', '1', '2', 'merge'], in layer ['0']
+peft 0.21.0
+question 0: peft_config ['0', '1', '2', 'merge'], in layer ['0', '1', '2']
+question 1: peft_config ['0', '1', '2', 'merge'], in layer ['0', '1', '2']
+```
+
+## Answer format (RQ3)
+
+Words in the full output (W) and % of outputs containing "the answer is" (M) per row of the RQ3 table (PopQA is
+prefilled with it). `make_tables.py format`.
+
+| Model | Passages | Method | 2WQA W | 2WQA M | HQA W | HQA M | PopQA W |
+|---|---|---|---|---|---|---|---|
+| llama3.2-1b-instruct |  | Vanilla | 74.2 | 95 | 76.8 | 81 | 8.6 |
+|  | Original | RAG | 68.3 | 90 | 60.2 | 61 | 7.8 |
+|  |  | PRAG | 47.6 | 100 | 60.4 | 98 | 4.8 |
+|  |  | PRAG shuffled | 47.4 | 99 | 59.9 | 99 | 2.4 |
+|  | Gold | RAG | 68.3 | 92 | 60.9 | 71 | 7.8 |
+|  |  | PRAG 1 ep. | 50.2 | 100 | 60.0 | 99 | 4.9 |
+|  |  | PRAG shuffled 1 ep. | 49.1 | 100 | 59.7 | 99 | 4.7 |
+|  |  | PRAG 8 ep. | 39.9 | 99 | 51.4 | 98 | 9.9 |
+|  |  | PRAG shuffled 8 ep. | 40.5 | 99 | 48.5 | 98 | 5.6 |
+| qwen2.5-1.5b-instruct |  | Vanilla | 28.2 | 76 | 32.8 | 54 | 12.2 |
+|  | Original | RAG | 31.9 | 35 | 37.3 | 24 | 10.0 |
+|  |  | PRAG | 27.6 | 79 | 35.9 | 83 | 3.8 |
+|  |  | PRAG shuffled | 29.4 | 78 | 35.7 | 86 | 3.3 |
+|  | Gold | RAG | 29.8 | 32 | 31.1 | 17 | 10.0 |
+|  |  | PRAG 1 ep. | 32.5 | 78 | 43.8 | 76 | 5.7 |
+|  |  | PRAG shuffled 1 ep. | 31.1 | 79 | 44.0 | 76 | 5.1 |
+|  |  | PRAG 8 ep. | 27.2 | 82 | 33.0 | 90 | 6.5 |
+|  |  | PRAG shuffled 8 ep. | 28.7 | 79 | 34.0 | 90 | 4.4 |
+| llama3-8b-instruct |  | Vanilla | 29.3 | 91 | 27.7 | 44 | 4.7 |
+|  | Original | RAG | 36.0 | 68 | 34.6 | 43 | 7.9 |
+|  |  | PRAG | 32.6 | 99 | 38.0 | 96 | 11.3 |
+|  |  | PRAG shuffled | 32.0 | 100 | 36.5 | 98 | 6.8 |
+|  | Gold | RAG | 33.4 | 74 | 35.0 | 54 | 7.9 |
+|  |  | PRAG 1 ep. | 31.6 | 100 | 36.1 | 99 | 8.6 |
+|  |  | PRAG shuffled 1 ep. | 31.7 | 100 | 36.2 | 99 | 5.0 |
+|  |  | PRAG 8 ep. | 32.2 | 100 | 37.2 | 99 | 11.3 |
+|  |  | PRAG shuffled 8 ep. | 32.1 | 98 | 38.2 | 99 | 9.1 |
+
+## LoRA rank and epochs
+
+F1 of PRAG (Avg, retrieved BM25 top-3 passages, not the gold passages) on PopQA with LLaMA-1B for different LoRA
+ranks and training epochs, with $\alpha = 32\sqrt{r/2}$. The original setting is rank 2 with two epochs on PopQA.
+Size is the size of one adapter. Not in the paper; `make_tables.py sweep`.
+
+| Rank (α) | Size | 1 ep. | 2 ep. | 3 ep. | 4 ep. | 8 ep. |
+|---|---|---|---|---|---|---|
+| 2 (32) | 3.9 MB | 14.36 | 21.25 | 24.74 | 25.38 | **29.85** |
+| 4 (45) | 7.9 MB | 19.56 | 24.58 | 28.23 | 29.52 | 29.24 |
+| 8 (64) | 15.7 MB | 21.03 | 25.91 | 29.05 | 28.46 | 28.51 |
+| 16 (91) | 31.5 MB | 21.71 | 29.29 | 26.22 | 27.27 | 26.87 |
+
+---
+
 # Parametric RAG
 
 📢 **News: this work has been accepted at the SIGIR 2025!**

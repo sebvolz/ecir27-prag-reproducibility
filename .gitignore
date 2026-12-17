@@ -1,0 +1,18 @@
+# Environments
+.venv*/
+__pycache__/
+*.pyc
+
+# Extracted archives (data_aug*.tar.gz, output.tar.gz)
+data_aug/
+data_aug_top20/
+output/
+
+# Created by the scripts: raw data, adapters, logs
+data/
+data_topk/
+data_relevance_top20/
+data_aug_gold/
+data_aug_var/
+offline*/
+logs/

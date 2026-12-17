@@ -170,7 +170,7 @@ def fix_qa(qa):
             return True, qa
     return False, qa
 
-def get_qa(passage, model_name, model=None, tokenizer=None, generation_config=None):
+def get_qa(passage, model_name, model=None, tokenizer=None, generation_config=None, try_times=100):
 
     def fix_json(output):
         if model_name == "llama3.2-1b-instruct":
@@ -186,7 +186,6 @@ def get_qa(passage, model_name, model=None, tokenizer=None, generation_config=No
                 output = output[:output.find("]")+1]
         return output
 
-    try_times = 100
     prompt = qa_prompt_template.format(passage=passage)
     output = None
     while try_times:

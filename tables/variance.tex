@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Variance of PRAG over runs of the full pipeline (\llamaone, PopQA, the adapter of the top-1 passage, 300 questions, 2 epochs). All runs use the same passages and differ in the sampled data augmentation: PRAG's released one, the one we regenerated for RQ1, and three regenerated with new seeds, which also use a new LoRA initialisation. Inference is deterministic (greedy decoding).}
+\label{tab:variance}
+\begin{tabular}{llrr}
+\toprule
+Augmentation & LoRA init & F1 & Cont. \\
+\midrule
+Released (PRAG) & standard & 21.05 & 28.7 \\
+Regenerated (RQ1) & standard & 17.72 & 25.3 \\
+Regenerated, seed 1 & seed 1 & 23.44 & 34.7 \\
+Regenerated, seed 2 & seed 2 & 20.87 & 32.3 \\
+Regenerated, seed 3 & seed 3 & 25.10 & 31.3 \\
+\midrule
+Mean $\pm$ std & & 21.63$\pm$2.81 & 30.5$\pm$3.6 \\
+Range & & 7.38 & 9.3 \\
+\bottomrule
+\end{tabular}
+\end{table}

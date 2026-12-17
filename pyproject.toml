@@ -1,0 +1,37 @@
+[project]
+name = "prag-ecir"
+version = "0.1.0"
+requires-python = "==3.10.*"
+# Mirrors requirements.txt, minus peft (selected via dependency group below).
+dependencies = [
+    "torch==1.13.1",
+    "transformers==4.44.2",
+    "elasticsearch==8.15.0",
+    "pandas==1.5.3",
+    "numpy==1.26.4",
+    "faiss-cpu==1.8.0",
+    "termcolor",
+    # peft's save_pretrained writes a model card via jinja2; torch>=2 pulls it in, torch 1.13.1 does not.
+    "jinja2",
+]
+
+# The two environments differ only in the peft version.
+[dependency-groups]
+peft-old = ["peft==0.13.2"]
+peft-new = ["peft==0.21.0"]
+# Tables and figures (scripts/make_tables.py), no torch:
+#   UV_PROJECT_ENVIRONMENT=.venv-analysis uv sync --only-group analysis
+analysis = ["numpy==1.26.4", "pandas==1.5.3", "scipy", "matplotlib", "tabulate"]
+
+[tool.uv]
+package = false
+conflicts = [[{ group = "peft-old" }, { group = "peft-new" }]]
+
+# Self-contained CUDA 11.7 build of torch 1.13.1 (supports sm_70/75/80: V100, 2080 Ti, A100).
+[tool.uv.sources]
+torch = { index = "pytorch-cu117" }
+
+[[tool.uv.index]]
+name = "pytorch-cu117"
+url = "https://download.pytorch.org/whl/cu117"
+explicit = true

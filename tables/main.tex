@@ -1,0 +1,34 @@
+\begin{table*}[t]
+\centering
+\caption{F1 ($\times 100$) of P-RAG with the adapters of the original top-3 passages. $n=1$ (peft 0.13.2): the original code merges 3 adapters, but peft 0.13.2 effectively applies only the first one; $n=3$: peft 0.21.0, adapters summed (unscaled) or averaged (scaled). The $n$-sweep in Table~\ref{tab:rq1_num_adapters} uses re-encoded adapters of the top-20 passages, so its $n=1$ and $n=3$ values differ slightly. P-RAG (paper): values reported in \cite{su2025parametric}. Best per model and column in bold. $^\dagger$: significant difference to ``n=1 (peft 0.13.2)'' (paired t-test, $p<0.05$).}
+\label{tab:main}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llcccccccccc}
+\toprule
+ & & \multicolumn{5}{c}{2WQA} & \multicolumn{3}{c}{HQA} &  &  \\
+\cmidrule(lr){3-7} \cmidrule(lr){8-10}
+ & Method & Compare & Bridge & Inference & Compose & Total & Bridge & Compare & Total & PopQA & CWQ \\
+\midrule
+\multirow{6}{*}{\rotatebox[origin=c]{90}{LLaMA3.2-1B}} & Vanilla & 45.22$^\dagger$ & 24.76$^\dagger$ & 16.47$^\dagger$ & 6.62 & 21.16$^\dagger$ & 12.44$^\dagger$ & 41.27 & 17.67 & 3.54$^\dagger$ & 34.16 \\
+ & Standard RAG & 42.98$^\dagger$ & 30.32$^\dagger$ & 22.63 & \textbf{10.64} & 25.20 & \textbf{21.10}$^\dagger$ & 40.83 & \textbf{26.71}$^\dagger$ & 18.39 & \textbf{37.26} \\
+ & P-RAG (paper) & 49.20 & 39.94 & 21.85 & 13.34 & 27.64 & 16.02 & 44.93 & 19.99 & 22.05 & 34.82 \\
+ & n=1 (peft 0.13.2) & 51.47 & 43.10 & \textbf{22.86} & 8.67 & \textbf{28.69} & 16.05 & 44.58 & 21.03 & 20.71 & 35.01 \\
+ & n=3 unscaled & 50.06 & \textbf{49.75} & 18.13$^\dagger$ & 6.48 & 26.63 & 5.89$^\dagger$ & 30.89$^\dagger$ & 11.59$^\dagger$ & 11.27$^\dagger$ & 32.71 \\
+ & n=3 scaled & \textbf{51.68} & 42.52 & 22.00 & 9.45 & 27.72 & 15.54 & \textbf{45.14} & 20.22 & \textbf{21.25} & 36.09 \\
+\midrule
+\multirow{6}{*}{\rotatebox[origin=c]{90}{Qwen2.5-1.5B}} & Vanilla & \textbf{47.66} & 44.40 & 16.76$^\dagger$ & 7.20$^\dagger$ & 28.72 & 12.38$^\dagger$ & 38.04$^\dagger$ & 15.81$^\dagger$ & 7.06$^\dagger$ & \textbf{34.19}$^\dagger$ \\
+ & Standard RAG & 38.75$^\dagger$ & 38.84 & 11.87$^\dagger$ & 5.68$^\dagger$ & 24.31 & 16.19 & 37.13$^\dagger$ & 20.73 & 9.99$^\dagger$ & 28.23 \\
+ & P-RAG (paper) & 45.29 & 44.94 & 20.72 & 13.72 & 30.25 & 17.20 & 46.23 & 21.65 & 18.85 & 32.80 \\
+ & n=1 (peft 0.13.2) & 44.96 & 43.96 & 19.29 & 11.14 & 27.55 & \textbf{17.67} & 45.54 & 22.29 & \textbf{21.62} & 30.82 \\
+ & n=3 unscaled & 45.77 & \textbf{45.68} & \textbf{20.44} & \textbf{13.16} & 28.63 & 3.24$^\dagger$ & 16.23$^\dagger$ & 6.40$^\dagger$ & 21.23 & 25.24$^\dagger$ \\
+ & n=3 scaled & 45.89 & 44.14 & 19.63 & 11.31 & \textbf{29.63} & 16.76 & \textbf{48.19} & \textbf{22.79} & 18.30 & 31.47 \\
+\midrule
+\multirow{6}{*}{\rotatebox[origin=c]{90}{LLaMA3-8B}} & Vanilla & 57.75 & 55.95 & 25.72 & 16.00 & 35.88 & 15.20$^\dagger$ & 53.48$^\dagger$ & 20.88$^\dagger$ & 17.42$^\dagger$ & 43.20 \\
+ & Standard RAG & 58.43 & 47.94$^\dagger$ & 18.33$^\dagger$ & 9.91$^\dagger$ & 33.72 & 18.23$^\dagger$ & 34.93$^\dagger$ & 22.77$^\dagger$ & 16.13$^\dagger$ & 35.45$^\dagger$ \\
+ & P-RAG (paper) & 63.53 & 54.37 & 24.71 & 19.92 & 39.32 & 31.15 & 65.57 & 35.63 & 24.13 & 45.41 \\
+ & n=1 (peft 0.13.2) & 59.71 & \textbf{59.27} & 25.49 & 20.17 & 38.86 & \textbf{33.68} & 65.88 & 38.51 & 23.37 & \textbf{43.54} \\
+ & n=3 unscaled & 39.50$^\dagger$ & 34.47$^\dagger$ & 14.68$^\dagger$ & 6.51$^\dagger$ & 19.51$^\dagger$ & 14.97$^\dagger$ & 45.32$^\dagger$ & 17.90$^\dagger$ & 4.44$^\dagger$ & 31.02$^\dagger$ \\
+ & n=3 scaled & \textbf{59.85} & 57.43 & \textbf{28.04} & \textbf{23.33} & \textbf{41.41} & 33.56 & \textbf{66.84} & \textbf{39.12} & \textbf{30.49}$^\dagger$ & 43.30 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
